@@ -1,0 +1,19 @@
+{
+    "name": "@mind-swarm/backend",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "Mind Swarm — ID Edition. Closed, invitation-only clinical reasoning & knowledge-synthesis backend (Build Spec v2.0). No payments.",
+    "engines": {
+        "node": ">=22.6"
+    },
+    "scripts": {
+        "dev": "node --experimental-strip-types --watch src/index.ts",
+        "start": "node --experimental-strip-types src/index.ts",
+        "test": "node --experimental-strip-types --test test/*.test.ts",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "typescript": "^5.6.0"
+    }
+}

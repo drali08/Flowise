@@ -1,0 +1,12 @@
+{
+    "name": "mind-swarm-id",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Mind Swarm — Infectious Diseases & Clinical Microbiology Edition (Build Spec v2.0). Closed, invitation-only clinical reasoning & knowledge-synthesis tool. No payments, no marketplace, no public access.",
+    "workspaces": ["backend", "frontend"],
+    "scripts": {
+        "test": "npm test --workspace backend",
+        "dev:backend": "npm run dev --workspace backend",
+        "dev:frontend": "npm run dev --workspace frontend"
+    }
+}
