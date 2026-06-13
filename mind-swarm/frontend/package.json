@@ -1,19 +1,29 @@
 {
-    "name": "@mind-swarm/frontend",
+    "name": "@mind-swarm/app",
     "version": "0.1.0",
     "private": true,
     "type": "module",
-    "description": "Mind Swarm — ID Edition. React/Tailwind client implementing the locked output presentation (§7.4). No payments.",
+    "description": "Mind Swarm — ID Edition. Fully offline, on-device Android app (Capacitor). The entire reasoning engine + knowledge base run in-app. No cloud, no server, no payments.",
     "scripts": {
         "dev": "vite",
-        "build": "tsc -b && vite build",
-        "preview": "vite preview"
+        "build": "vite build",
+        "preview": "vite preview",
+        "sync": "cap sync android",
+        "android:add": "cap add android",
+        "android:open": "cap open android",
+        "apk:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
+        "apk:release": "npm run build && cap sync android && cd android && ./gradlew assembleRelease"
     },
     "dependencies": {
+        "@capacitor/android": "^6.1.2",
+        "@capacitor/app": "^6.0.1",
+        "@capacitor/core": "^6.1.2",
+        "@capacitor/preferences": "^6.0.2",
         "react": "^18.3.1",
         "react-dom": "^18.3.1"
     },
     "devDependencies": {
+        "@capacitor/cli": "^6.1.2",
         "@types/react": "^18.3.5",
         "@types/react-dom": "^18.3.0",
         "@vitejs/plugin-react": "^4.3.1",

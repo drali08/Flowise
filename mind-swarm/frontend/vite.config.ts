@@ -1,13 +1,19 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath, URL } from 'node:url';
 
-// Dev server proxies /api → the backend on :4000 so there are no CORS surprises.
+// The on-device app bundles the pure-TypeScript reasoning core directly from
+// ../backend/src (no HTTP, no server). `@core` resolves to that source tree.
 export default defineConfig({
     plugins: [react()],
-    server: {
-        port: 5173,
-        proxy: {
-            '/api': { target: 'http://localhost:4000', changeOrigin: true, rewrite: (p) => p.replace(/^\/api/, '') }
+    resolve: {
+        alias: {
+            '@core': fileURLToPath(new URL('../backend/src', import.meta.url))
         }
+    },
+    server: { port: 5173 },
+    build: {
+        target: 'es2022',
+        outDir: 'dist'
     }
 });

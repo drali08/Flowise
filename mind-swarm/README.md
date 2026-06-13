@@ -7,6 +7,28 @@ microbiologists, and transplant-ID specialists.
 > Implementation of **Build Specification v2.0** (No-Payment, Single-Field
 > Clinical Instance). **No payments. No marketplace. No public access.**
 
+## 📱 Ships as a fully-offline Android app (APK)
+
+The primary deliverable is an **installable Android APK that runs entirely
+on-device** — the whole reasoning engine and knowledge base execute inside the
+app. **No server, no cloud, no GitHub, no network at runtime.** Cases persist to
+device storage and survive restarts.
+
+- **How it works:** the same pure-TypeScript core (`backend/src`) that powers the
+  server runs inside the app's WebView (bundled by Vite via the `@core` alias),
+  with state snapshotted to device storage through `@capacitor/preferences`.
+  See [`OFFLINE_ARCHITECTURE.md`](./OFFLINE_ARCHITECTURE.md).
+- **Build the APK:** follow [`BUILD_APK.md`](./BUILD_APK.md) — one command
+  (`cd frontend && npm install && npm run apk:debug`) on a machine with the
+  Android SDK, **or** run the optional CI workflow
+  (`.github/workflows/mind-swarm-apk.yml`) and download the APK artifact.
+- **App id / name:** `com.mindswarm.id` · "Mind Swarm ID".
+
+> Note: building the `.apk` requires the Android SDK + Android Gradle deps from
+> Google's Maven the first time. In restricted networks/sandboxes those Google
+> endpoints can be blocked, so the final `gradle assembleDebug` must run on a
+> normal-internet machine (local or CI). Everything up to that point is done.
+
 A member brings a real, **de-identified** case. The tool routes it to invited
 colleagues. AI **synthesizes their inputs** into one decisive recommendation,
 **grounded in and cross-referenced against a curated, citable ID knowledge

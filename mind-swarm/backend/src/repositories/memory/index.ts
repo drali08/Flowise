@@ -54,6 +54,13 @@ class MemMap<T extends { id: string }> {
         this.store.set(entity.id, clone(entity));
         return clone(entity);
     }
+    // Persistence hooks (used by the on-device snapshot layer).
+    __dump(): T[] {
+        return [...this.store.values()].map(clone);
+    }
+    __load(items: T[]): void {
+        this.store = new Map(items.map((i) => [i.id, clone(i)]));
+    }
 }
 
 class MemUserRepo extends MemMap<User> implements UserRepo {
@@ -75,6 +82,12 @@ class MemProfileRepo implements MemberProfileRepo {
     async upsert(profile: MemberProfile): Promise<MemberProfile> {
         this.store.set(profile.userId, clone(profile));
         return clone(profile);
+    }
+    __dump(): MemberProfile[] {
+        return [...this.store.values()].map(clone);
+    }
+    __load(items: MemberProfile[]): void {
+        this.store = new Map(items.map((i) => [i.userId, clone(i)]));
     }
 }
 
@@ -145,6 +158,12 @@ class MemAuditRepo implements AuditRepo {
     async listByCase(caseId: string): Promise<AuditEvent[]> {
         return this.events.filter((e) => e.caseId === caseId).map(clone);
     }
+    __dump(): AuditEvent[] {
+        return this.events.map(clone);
+    }
+    __load(items: AuditEvent[]): void {
+        this.events = items.map(clone);
+    }
 }
 
 export function createMemoryRepositories(): Repositories {
@@ -160,4 +179,22 @@ export function createMemoryRepositories(): Repositories {
         library: new MemLibraryRepo(),
         audit: new MemAuditRepo()
     };
+}
+
+// ── Snapshot / hydrate for on-device persistence ─────────────────────────────
+// The whole dataset (single-clinician, on-device) serializes to a JSON snapshot
+// the app writes to device storage after each mutation, and restores on launch.
+const REPO_KEYS = ['users', 'profiles', 'cases', 'redactedCases', 'contributions', 'syntheses', 'kb', 'outcomes', 'library', 'audit'] as const;
+
+export function snapshotRepositories(repos: Repositories): Record<string, unknown[]> {
+    const out: Record<string, unknown[]> = {};
+    for (const key of REPO_KEYS) out[key] = (repos[key] as unknown as { __dump(): unknown[] }).__dump();
+    return out;
+}
+
+export function hydrateRepositories(repos: Repositories, data: Record<string, unknown[]>): void {
+    for (const key of REPO_KEYS) {
+        const items = data[key];
+        if (Array.isArray(items)) (repos[key] as unknown as { __load(items: unknown[]): void }).__load(items);
+    }
 }

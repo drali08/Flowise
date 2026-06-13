@@ -1,0 +1,59 @@
+# OPTIONAL convenience workflow — build the Mind Swarm (ID) offline Android APK
+# in CI and download it as an artifact. The APP itself is fully offline and has
+# NO cloud/GitHub dependency at runtime; this only exists so you can obtain a
+# built .apk without installing the Android SDK locally. Delete it freely.
+#
+# Run it from the GitHub UI: Actions → "Mind Swarm — Build offline APK" → Run
+# workflow. The APK appears under the run's Artifacts ("mind-swarm-debug-apk").
+name: Mind Swarm — Build offline APK
+
+on:
+    workflow_dispatch: {}
+    push:
+        paths:
+            - 'mind-swarm/**'
+            - '.github/workflows/mind-swarm-apk.yml'
+
+jobs:
+    build-apk:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: mind-swarm/frontend
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+
+            - name: Set up JDK
+              uses: actions/setup-java@v4
+              with:
+                  distribution: 'temurin'
+                  java-version: '17'
+
+            - name: Set up Android SDK
+              uses: android-actions/setup-android@v3
+
+            - name: Install dependencies
+              run: npm install
+
+            - name: Build offline web bundle
+              run: npm run build
+
+            - name: Add & sync Android project
+              run: |
+                  npx cap add android || true
+                  npx cap sync android
+
+            - name: Assemble debug APK
+              run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon
+
+            - name: Upload APK artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: mind-swarm-debug-apk
+                  path: mind-swarm/frontend/android/app/build/outputs/apk/debug/app-debug.apk
+                  if-no-files-found: error
