@@ -18,10 +18,12 @@ device storage and survive restarts.
   server runs inside the app's WebView (bundled by Vite via the `@core` alias),
   with state snapshotted to device storage through `@capacitor/preferences`.
   See [`OFFLINE_ARCHITECTURE.md`](./OFFLINE_ARCHITECTURE.md).
-- **Build the APK:** follow [`BUILD_APK.md`](./BUILD_APK.md) — one command
-  (`cd frontend && npm install && npm run apk:debug`) on a machine with the
-  Android SDK, **or** run the optional CI workflow
-  (`.github/workflows/mind-swarm-apk.yml`) and download the APK artifact.
+- **Build the APK:** the turnkey path — on your own macOS/Linux machine, run
+  `cd mind-swarm/frontend && bash ../scripts/build-apk.sh`. It auto-installs a
+  local Android SDK (no Android Studio needed), builds, and drops the APK in
+  your `~/Downloads` as `MindSwarmID-debug.apk`. Manual / Android Studio /
+  signed-release steps are in [`BUILD_APK.md`](./BUILD_APK.md) (use the Android
+  Studio path on Windows).
 - **App id / name:** `com.mindswarm.id` · "Mind Swarm ID".
 
 > Note: building the `.apk` requires the Android SDK + Android Gradle deps from
